@@ -1,8 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db.js';
 import { buildPrompt, FORMAT_SIZES } from '../services/prompt.js';
-import { generateImage } from '../services/falai.js';
-import { config } from '../config.js';
+import { generateImage, modelLabel, unitCost } from '../services/image.js';
 
 export const generateRouter = Router();
 
@@ -39,13 +38,13 @@ generateRouter.post('/generate', async (req, res) => {
   const row = db.prepare(`
     INSERT INTO generations (brand_id, brief, prompt, model, status)
     VALUES (?, ?, ?, ?, 'pending')
-  `).run(brandId || null, brief, prompt, config.model);
+  `).run(brandId || null, brief, prompt, modelLabel());
   const id = row.lastInsertRowid;
 
   try {
     const { url } = await generateImage({ prompt, ...size });
-    db.prepare(`UPDATE generations SET image_url = ?, status = 'done', cost_usd = 0.03 WHERE id = ?`)
-      .run(url, id);
+    db.prepare(`UPDATE generations SET image_url = ?, status = 'done', cost_usd = ? WHERE id = ?`)
+      .run(url, unitCost(), id);
     res.json({ id, prompt, image_url: url, status: 'done' });
   } catch (err) {
     db.prepare(`UPDATE generations SET status = 'error' WHERE id = ?`).run(id);
