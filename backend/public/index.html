@@ -6,13 +6,8 @@
 <title>Vitrin — AI Tasarım Ajansı</title>
 <style>
   :root {
-    --bg: #0e0c0a;
-    --card: #1a1613;
-    --line: #2c2520;
-    --accent: #d9a05b;
-    --accent-2: #6f4e37;
-    --text: #f3ece3;
-    --muted: #9a8f82;
+    --bg: #0e0c0a; --card: #1a1613; --line: #2c2520;
+    --accent: #d9a05b; --accent-2: #6f4e37; --text: #f3ece3; --muted: #9a8f82;
   }
   * { box-sizing: border-box; }
   body {
@@ -21,45 +16,53 @@
     color: var(--text); min-height: 100vh; padding: 32px 16px;
   }
   .wrap { max-width: 920px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
   header .logo {
     width: 40px; height: 40px; border-radius: 11px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     display: grid; place-items: center; font-size: 22px;
   }
   h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
-  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 28px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0; }
+  .credit-chip {
+    margin-left: auto; text-align: right; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px;
+  }
+  .credit-chip .n { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .credit-chip .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 16px; padding: 20px;
-  }
-  .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--muted); margin: 0 0 16px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 16px; font-weight: 600; }
   label { display: block; font-size: 13px; margin: 12px 0 6px; color: var(--muted); }
   input, textarea, select {
     width: 100%; background: #0e0b09; border: 1px solid var(--line); color: var(--text);
     border-radius: 10px; padding: 11px 12px; font-size: 14px; font-family: inherit;
   }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
-  .row { display: flex; gap: 10px; }
-  .row > * { flex: 1; }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
   button {
     width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 11px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #1a1208; font-weight: 700; font-size: 15px; cursor: pointer;
   }
   button:disabled { opacity: .55; cursor: wait; }
-  .pill { display: inline-block; font-size: 12px; color: var(--accent);
-    background: #2a2014; border: 1px solid #3a2c1a; padding: 4px 10px; border-radius: 20px; }
+  .pill { display: inline-block; font-size: 12px; color: var(--accent); background: #2a2014; border: 1px solid #3a2c1a; padding: 4px 10px; border-radius: 20px; }
   .result { margin-top: 24px; }
   .result img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
   .muted { color: var(--muted); font-size: 13px; }
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
   .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
   .err { color: #e8836b; font-size: 13px; margin-top: 12px; }
-  .center { text-align: center; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  @media (max-width: 720px) { .plans { grid-template-columns: 1fr; } }
+  .plan { border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+  .plan.hl { border-color: var(--accent); }
+  .plan .pn { font-weight: 700; font-size: 15px; }
+  .plan .pp { font-size: 22px; font-weight: 800; margin: 6px 0; }
+  .plan .pc { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .plan button { margin-top: 0; padding: 9px; font-size: 13px; }
+  .banner { background: #2a1a14; border: 1px solid #5a3327; color: #ffd9c9; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: none; }
 </style>
 </head>
 <body>
@@ -70,25 +73,24 @@
       <h1>Vitrin</h1>
       <div class="sub">İşletmen için saniyeler içinde sosyal medya görseli</div>
     </div>
+    <div class="credit-chip">
+      <div class="n" id="creditN">—</div>
+      <div class="l" id="planL">kredi</div>
+    </div>
   </header>
 
+  <div class="banner" id="banner"></div>
+
   <div class="grid">
-    <!-- Marka -->
     <div class="card">
       <h2>1 · Markan</h2>
       <label>İşletme adı</label>
-      <input id="name" placeholder="Kahve Durağı" />
+      <input id="name" placeholder="Dilek Cafe" />
       <label>İşletme türü</label>
       <input id="type" placeholder="cafe, butik, kuaför..." />
       <div class="row">
-        <div>
-          <label>Ana renk</label>
-          <input id="c1" type="color" value="#d9a05b" style="height:44px;padding:4px" />
-        </div>
-        <div>
-          <label>İkincil renk</label>
-          <input id="c2" type="color" value="#6f4e37" style="height:44px;padding:4px" />
-        </div>
+        <div><label>Ana renk</label><input id="c1" type="color" value="#3a7d44" style="height:44px;padding:4px" /></div>
+        <div><label>İkincil renk</label><input id="c2" type="color" value="#f2c94c" style="height:44px;padding:4px" /></div>
       </div>
       <label>Ton / hava</label>
       <input id="tone" placeholder="sıcak, samimi, modern" />
@@ -96,11 +98,10 @@
       <div id="brandState" class="muted" style="margin-top:12px"></div>
     </div>
 
-    <!-- Üretim -->
     <div class="card">
       <h2>2 · Görseli Üret</h2>
       <label>Ne anlatmak istiyorsun? (uzun uzun yazabilirsin)</label>
-      <textarea id="brief" rows="5" placeholder="ya işte bu hafta sonu filtre kahvelerde indirim yapalım millet gelsin otursun keyif yapsın diye düşünüyorum %20 falan olsun"></textarea>
+      <textarea id="brief" rows="5" placeholder="ya işte bu hafta sonu filtre kahvelerde indirim yapalım millet gelsin otursun keyif yapsın %20 falan olsun"></textarea>
       <div class="muted" style="font-size:12px;margin-top:6px">🧠 AI bunu kısa, vurucu bir reklam metnine çevirip görselin üstüne basacak.</div>
       <label>Format</label>
       <select id="format">
@@ -113,67 +114,108 @@
     </div>
   </div>
 
-  <!-- Galeri -->
   <div class="card" style="margin-top:16px">
     <h2>Geçmiş üretimler</h2>
     <div id="gallery" class="gallery"></div>
     <div id="galleryEmpty" class="muted">Henüz üretim yok.</div>
   </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Planlar</h2>
+    <div class="plans" id="plans"></div>
+    <div class="muted" style="margin-top:10px;font-size:12px">Her poster 1 kredi harcar. Ödeme entegrasyonu yakında — şimdilik yükseltme simülasyon.</div>
+  </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let brandId = null;
+let brandId = null, user = null;
 
 async function api(path, opts) {
-  const res = await fetch('/api' + path, {
-    headers: { 'content-type': 'application/json' },
-    ...opts,
-  });
+  const res = await fetch('/api' + path, { headers: { 'content-type': 'application/json' }, ...opts });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Sunucu hatası');
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Sunucu hatası'), { status: res.status, data });
   return data;
 }
 
+function renderCredits() {
+  $('creditN').textContent = user ? user.credits : '—';
+  $('planL').textContent = user ? (user.plan === 'trial' ? 'deneme kredisi' : user.plan + ' · kredi') : 'kredi';
+}
+
+// Kullanıcıyı kur (localStorage'da sakla)
+async function initUser() {
+  const saved = localStorage.getItem('vitrin_uid');
+  if (saved) {
+    try { user = await api('/users/' + saved); renderCredits(); return; } catch {}
+  }
+  user = await api('/users', { method: 'POST', body: JSON.stringify({}) });
+  localStorage.setItem('vitrin_uid', user.id);
+  renderCredits();
+}
+
+async function loadPlans() {
+  const plans = await api('/plans');
+  $('plans').innerHTML = plans.map(p => `
+    <div class="plan ${p.id === 'temel' ? 'hl' : ''}">
+      <div class="pn">${p.name}</div>
+      <div class="pp">${p.priceTRY ? '₺' + p.priceTRY : 'Ücretsiz'}</div>
+      <div class="pc">${p.id === 'trial' ? p.trialCredits + ' kredi (tek sefer)' : p.monthlyCredits + ' kredi / ay'}</div>
+      ${p.id === 'trial' ? '<div class="muted" style="font-size:12px">Başlangıç</div>'
+        : `<button onclick="upgrade('${p.id}')">Yükselt</button>`}
+    </div>`).join('');
+}
+
+window.upgrade = async (plan) => {
+  try {
+    user = await api('/users/' + user.id + '/upgrade', { method: 'POST', body: JSON.stringify({ plan }) });
+    renderCredits();
+    $('banner').style.display = 'none';
+    $('genErr').textContent = '';
+  } catch (e) { alert(e.message); }
+};
+
 $('saveBrand').onclick = async () => {
   const body = {
-    name: $('name').value.trim(),
-    business_type: $('type').value.trim(),
-    primary_color: $('c1').value,
-    secondary_color: $('c2').value,
-    tone: $('tone').value.trim(),
+    userId: user?.id, name: $('name').value.trim(), business_type: $('type').value.trim(),
+    primary_color: $('c1').value, secondary_color: $('c2').value, tone: $('tone').value.trim(),
   };
   if (!body.name) { $('brandState').textContent = 'İşletme adı gerekli.'; return; }
   try {
     const brand = await api('/brands', { method: 'POST', body: JSON.stringify(body) });
     brandId = brand.id;
-    $('brandState').innerHTML = '<span class="pill">✓ ' + brand.name + ' kaydedildi (#' + brand.id + ')</span>';
-    $('gen').disabled = false;
-    $('gen').textContent = 'Görseli Üret';
+    $('brandState').innerHTML = '<span class="pill">✓ ' + brand.name + ' kaydedildi</span>';
+    $('gen').disabled = false; $('gen').textContent = 'Görseli Üret';
   } catch (e) { $('brandState').textContent = e.message; }
 };
 
 $('gen').onclick = async () => {
-  $('genErr').textContent = '';
+  $('genErr').textContent = ''; $('banner').style.display = 'none';
   const brief = $('brief').value.trim();
   if (!brief) { $('genErr').textContent = 'Brief yaz.'; return; }
-  $('gen').disabled = true; $('gen').textContent = 'Üretiliyor… (10-20 sn)';
+  $('gen').disabled = true; $('gen').textContent = 'Üretiliyor… (15-40 sn)';
   try {
     const out = await api('/generate', {
       method: 'POST',
-      body: JSON.stringify({ brandId, brief, format: $('format').value }),
+      body: JSON.stringify({ userId: user.id, brandId, brief, format: $('format').value }),
     });
+    if (typeof out.credits === 'number') { user.credits = out.credits; renderCredits(); }
     const c = out.copy || {};
     const tag = c.source === 'ai' ? '🧠 AI' : '⚙️ otomatik';
     $('result').innerHTML =
       '<img src="' + out.image_url + '" alt="" />' +
       '<div class="muted" style="margin-top:10px">📝 <b>' + (c.headline || '') + '</b>' +
-      (c.badge ? ' · ' + c.badge : '') +
-      (c.subheadline ? '<br>' + c.subheadline : '') +
+      (c.badge ? ' · ' + c.badge : '') + (c.subheadline ? '<br>' + c.subheadline : '') +
       ' <span style="opacity:.55">(' + tag + ')</span></div>';
     loadGallery();
   } catch (e) {
-    $('genErr').textContent = e.message;
+    if (e.status === 402) {
+      $('banner').style.display = 'block';
+      $('banner').innerHTML = '⚠️ <b>Kredin bitti.</b> Devam etmek için aşağıdan bir plana yükselt.';
+      $('plans').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      $('genErr').textContent = e.message;
+    }
   } finally {
     $('gen').disabled = false; $('gen').textContent = 'Görseli Üret';
   }
@@ -181,13 +223,14 @@ $('gen').onclick = async () => {
 
 async function loadGallery() {
   try {
-    const rows = await api('/generations');
+    const rows = await api('/generations?userId=' + user.id);
     const done = rows.filter(r => r.image_url);
     $('galleryEmpty').style.display = done.length ? 'none' : 'block';
-    $('gallery').innerHTML = done.map(r => '<img src="' + r.image_url + '" title="' + (r.brief||'') + '">').join('');
+    $('gallery').innerHTML = done.map(r => '<img src="' + r.image_url + '" title="' + (r.headline || '') + '">').join('');
   } catch {}
 }
-loadGallery();
+
+(async () => { await initUser(); await loadPlans(); await loadGallery(); })();
 </script>
 </body>
 </html>

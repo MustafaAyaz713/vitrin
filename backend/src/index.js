@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { config } from './config.js';
 import { generateRouter, OUT_DIR } from './routes/generate.js';
+import { accountRouter } from './routes/account.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -11,6 +12,7 @@ app.use(express.json({ limit: '2mb' }));
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
+app.use('/api', accountRouter);
 app.use('/api', generateRouter);
 
 // Üretilen posterler

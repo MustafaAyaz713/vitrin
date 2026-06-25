@@ -42,7 +42,7 @@ export async function composePoster({ bgBuffer, copy, brand, width = 1024, heigh
     ctx.font = `800 ${s}px ${fontFace}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    const lines = wrapLines(ctx, copy.headline.toUpperCase(), maxW);
+    const lines = wrapLines(ctx, copy.headline, maxW);
     for (let i = lines.length - 1; i >= 0; i--) {
       ctx.fillStyle = '#ffffff';
       ctx.fillText(lines[i], pad, y);
