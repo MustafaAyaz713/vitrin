@@ -99,8 +99,9 @@
     <!-- Üretim -->
     <div class="card">
       <h2>2 · Görseli Üret</h2>
-      <label>Ne anlatsın? (brief)</label>
-      <textarea id="brief" rows="4" placeholder="hafta sonu filtre kahve %20 indirim"></textarea>
+      <label>Ne anlatmak istiyorsun? (uzun uzun yazabilirsin)</label>
+      <textarea id="brief" rows="5" placeholder="ya işte bu hafta sonu filtre kahvelerde indirim yapalım millet gelsin otursun keyif yapsın diye düşünüyorum %20 falan olsun"></textarea>
+      <div class="muted" style="font-size:12px;margin-top:6px">🧠 AI bunu kısa, vurucu bir reklam metnine çevirip görselin üstüne basacak.</div>
       <label>Format</label>
       <select id="format">
         <option value="instagram-square">Instagram Kare (1:1)</option>
@@ -162,7 +163,14 @@ $('gen').onclick = async () => {
       method: 'POST',
       body: JSON.stringify({ brandId, brief, format: $('format').value }),
     });
-    $('result').innerHTML = '<img src="' + out.image_url + '" alt="" />';
+    const c = out.copy || {};
+    const tag = c.source === 'ai' ? '🧠 AI' : '⚙️ otomatik';
+    $('result').innerHTML =
+      '<img src="' + out.image_url + '" alt="" />' +
+      '<div class="muted" style="margin-top:10px">📝 <b>' + (c.headline || '') + '</b>' +
+      (c.badge ? ' · ' + c.badge : '') +
+      (c.subheadline ? '<br>' + c.subheadline : '') +
+      ' <span style="opacity:.55">(' + tag + ')</span></div>';
     loadGallery();
   } catch (e) {
     $('genErr').textContent = e.message;

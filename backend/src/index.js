@@ -2,7 +2,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { config } from './config.js';
-import { generateRouter } from './routes/generate.js';
+import { generateRouter, OUT_DIR } from './routes/generate.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -13,10 +13,13 @@ app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.use('/api', generateRouter);
 
-// Basit web arayüzü (public/index.html)
+// Üretilen posterler
+app.use('/outputs', express.static(OUT_DIR));
+
+// Basit web arayüzü
 app.use(express.static(join(__dirname, '..', 'public')));
 
-// 127.0.0.1 değil 0.0.0.0 — container/tunnel arkasından erişim için (erolayaz dersini hatırla!)
+// 127.0.0.1 değil 0.0.0.0 — container/tunnel arkasından erişim için
 app.listen(config.port, '0.0.0.0', () => {
-  console.log(`🪟 Vitrin backend → http://0.0.0.0:${config.port}`);
+  console.log(`🪟 Vitrin backend → http://0.0.0.0:${config.port}  (sağlayıcı: ${config.provider})`);
 });
