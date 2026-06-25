@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vitrin — AI Tasarım Ajansı</title>
+<style>
+  :root {
+    --bg: #0e0c0a;
+    --card: #1a1613;
+    --line: #2c2520;
+    --accent: #d9a05b;
+    --accent-2: #6f4e37;
+    --text: #f3ece3;
+    --muted: #9a8f82;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 600px at 70% -10%, #241c15, var(--bg));
+    color: var(--text); min-height: 100vh; padding: 32px 16px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header .logo {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-size: 22px;
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px;
+  }
+  .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 0 0 16px; font-weight: 600; }
+  label { display: block; font-size: 13px; margin: 12px 0 6px; color: var(--muted); }
+  input, textarea, select {
+    width: 100%; background: #0e0b09; border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 11px 12px; font-size: 14px; font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  button {
+    width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a1208; font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: wait; }
+  .pill { display: inline-block; font-size: 12px; color: var(--accent);
+    background: #2a2014; border: 1px solid #3a2c1a; padding: 4px 10px; border-radius: 20px; }
+  .result { margin-top: 24px; }
+  .result img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .err { color: #e8836b; font-size: 13px; margin-top: 12px; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🪟</div>
+    <div>
+      <h1>Vitrin</h1>
+      <div class="sub">İşletmen için saniyeler içinde sosyal medya görseli</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Marka -->
+    <div class="card">
+      <h2>1 · Markan</h2>
+      <label>İşletme adı</label>
+      <input id="name" placeholder="Kahve Durağı" />
+      <label>İşletme türü</label>
+      <input id="type" placeholder="cafe, butik, kuaför..." />
+      <div class="row">
+        <div>
+          <label>Ana renk</label>
+          <input id="c1" type="color" value="#d9a05b" style="height:44px;padding:4px" />
+        </div>
+        <div>
+          <label>İkincil renk</label>
+          <input id="c2" type="color" value="#6f4e37" style="height:44px;padding:4px" />
+        </div>
+      </div>
+      <label>Ton / hava</label>
+      <input id="tone" placeholder="sıcak, samimi, modern" />
+      <button id="saveBrand">Markayı Kaydet</button>
+      <div id="brandState" class="muted" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Üretim -->
+    <div class="card">
+      <h2>2 · Görseli Üret</h2>
+      <label>Ne anlatsın? (brief)</label>
+      <textarea id="brief" rows="4" placeholder="hafta sonu filtre kahve %20 indirim"></textarea>
+      <label>Format</label>
+      <select id="format">
+        <option value="instagram-square">Instagram Kare (1:1)</option>
+        <option value="instagram-story">Instagram Story (9:16)</option>
+      </select>
+      <button id="gen" disabled>Önce markayı kaydet</button>
+      <div id="genErr" class="err"></div>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <!-- Galeri -->
+  <div class="card" style="margin-top:16px">
+    <h2>Geçmiş üretimler</h2>
+    <div id="gallery" class="gallery"></div>
+    <div id="galleryEmpty" class="muted">Henüz üretim yok.</div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let brandId = null;
+
+async function api(path, opts) {
+  const res = await fetch('/api' + path, {
+    headers: { 'content-type': 'application/json' },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Sunucu hatası');
+  return data;
+}
+
+$('saveBrand').onclick = async () => {
+  const body = {
+    name: $('name').value.trim(),
+    business_type: $('type').value.trim(),
+    primary_color: $('c1').value,
+    secondary_color: $('c2').value,
+    tone: $('tone').value.trim(),
+  };
+  if (!body.name) { $('brandState').textContent = 'İşletme adı gerekli.'; return; }
+  try {
+    const brand = await api('/brands', { method: 'POST', body: JSON.stringify(body) });
+    brandId = brand.id;
+    $('brandState').innerHTML = '<span class="pill">✓ ' + brand.name + ' kaydedildi (#' + brand.id + ')</span>';
+    $('gen').disabled = false;
+    $('gen').textContent = 'Görseli Üret';
+  } catch (e) { $('brandState').textContent = e.message; }
+};
+
+$('gen').onclick = async () => {
+  $('genErr').textContent = '';
+  const brief = $('brief').value.trim();
+  if (!brief) { $('genErr').textContent = 'Brief yaz.'; return; }
+  $('gen').disabled = true; $('gen').textContent = 'Üretiliyor… (10-20 sn)';
+  try {
+    const out = await api('/generate', {
+      method: 'POST',
+      body: JSON.stringify({ brandId, brief, format: $('format').value }),
+    });
+    $('result').innerHTML = '<img src="' + out.image_url + '" alt="" />';
+    loadGallery();
+  } catch (e) {
+    $('genErr').textContent = e.message;
+  } finally {
+    $('gen').disabled = false; $('gen').textContent = 'Görseli Üret';
+  }
+};
+
+async function loadGallery() {
+  try {
+    const rows = await api('/generations');
+    const done = rows.filter(r => r.image_url);
+    $('galleryEmpty').style.display = done.length ? 'none' : 'block';
+    $('gallery').innerHTML = done.map(r => '<img src="' + r.image_url + '" title="' + (r.brief||'') + '">').join('');
+  } catch {}
+}
+loadGallery();
+</script>
+</body>
+</html>
